@@ -4,3 +4,5 @@ dist/
 .DS_Store
 
 *.glb
+!frontend/public/models/forest-spirit-6207.glb
+!frontend/public/models/grim-reaper-5600.glb
