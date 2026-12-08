@@ -5,6 +5,7 @@ function DestinationPage({
   isWaterTransitioning,
   waterDropOrigin,
   onBackToProfile,
+  backLabel = "Back to Personal Profile",
   className = "",
   hideSectionIndex = false,
   sideVisual,
@@ -28,7 +29,7 @@ function DestinationPage({
         <p className="destination-page__description">{description}</p>
         {children || <p className="destination-page__placeholder">Page content will be added here.</p>}
         <button type="button" className="profile-hero__action destination-page__back" onClick={onBackToProfile}>
-          Back to Personal Profile
+          {backLabel}
         </button>
       </div>
     </section>

@@ -6,6 +6,7 @@ import CurrentlyBuildingPage, { definition as currentlyBuildingDefinition } from
 import EngineeringJourneyPage, { definition as engineeringJourneyDefinition } from "./pages/EngineeringJourneyPage.jsx";
 import EngineeringStatisticsPage, { definition as engineeringStatisticsDefinition } from "./pages/EngineeringStatisticsPage.jsx";
 import FeaturedProjectsPage, { definition as featuredProjectsDefinition } from "./pages/FeaturedProjectsPage.jsx";
+import { getPortfolioProject } from "./data/portfolioProjects.js";
 import GitHubActivityPage, { definition as githubActivityDefinition } from "./pages/GitHubActivityPage.jsx";
 import LatestExperimentsPage, { definition as latestExperimentsDefinition } from "./pages/LatestExperimentsPage.jsx";
 import TechnologyUniversePage, { definition as technologyUniverseDefinition } from "./pages/TechnologyUniversePage.jsx";
@@ -29,7 +30,17 @@ const options = [
 
 function getPageIdFromPath(pathname) {
   const option = options.find((item) => item.path === pathname);
-  return option && option.id !== "01" ? option.id : null;
+  if (option) {
+    return option.id !== "01" ? option.id : null;
+  }
+
+  const caseStudyPrefix = `${featuredProjectsDefinition.path}/`;
+  if (pathname.startsWith(caseStudyPrefix)) {
+    const projectSlug = pathname.slice(caseStudyPrefix.length);
+    return getPortfolioProject(projectSlug) ? featuredProjectsDefinition.id : null;
+  }
+
+  return null;
 }
 
 const shardPolygons = [
@@ -156,6 +167,19 @@ function App() {
     }
   }
 
+  function continueToHome() {
+    introVideoRef.current?.pause();
+    setIsHome(true);
+  }
+
+  function handleIntroClick(event) {
+    if (event.target instanceof Element && event.target.closest(".fallback button")) {
+      return;
+    }
+
+    continueToHome();
+  }
+
   function triggerShatter() {
     if (isShattering) {
       return;
@@ -197,6 +221,25 @@ function App() {
     startWaterTransition(event?.clientX, event?.clientY);
   }
 
+  function navigateToProjectCaseStudy(projectSlug, event) {
+    const project = getPortfolioProject(projectSlug);
+    const option = options.find((item) => item.id === featuredProjectsDefinition.id);
+    if (!project || !option) {
+      console.error(`Unable to open the "${projectSlug}" project case study.`);
+      return;
+    }
+
+    const path = `${option.path}/${project.slug}`;
+    if (window.location.pathname !== path) {
+      window.history.pushState({ pageId: option.id }, "", path);
+    }
+
+    setActivePageId(option.id);
+    setSelectedOption(option.id);
+    setIsDashboardOpen(false);
+    startWaterTransition(event?.clientX, event?.clientY);
+  }
+
   function handleDashboardClick(event) {
     const option = event.target instanceof Element
       ? event.target.closest(".dashboard__option")
@@ -207,7 +250,16 @@ function App() {
       return;
     }
 
-    triggerShatter();
+    setIsDashboardOpen(false);
+  }
+
+  function handleHomeClick(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest(".dashboard__option, .dashboard__trigger")) {
+      return;
+    }
+
+    setIsDashboardOpen(false);
   }
 
   function handleDashboardKeyDown(event) {
@@ -228,7 +280,12 @@ function App() {
 
   return (
     <div className={appClassName}>
-      <section className="intro" aria-label="Portfolio introduction" aria-hidden={isHome}>
+      <section
+        className="intro"
+        aria-label="Portfolio introduction. Click or tap anywhere to continue to home."
+        aria-hidden={isHome}
+        onClick={handleIntroClick}
+      >
         <video
           ref={introVideoRef}
           className="intro__video"
@@ -237,7 +294,7 @@ function App() {
           playsInline
           preload="auto"
           aria-hidden="true"
-          onEnded={() => setIsHome(true)}
+          onEnded={continueToHome}
           onError={() => setIntroFallback("error")}
         >
           <source src={introVideoUrl} type="video/mp4" />
@@ -249,14 +306,19 @@ function App() {
                 ? "Autoplay was blocked. Tap to start the intro."
                 : "The intro could not be played."}
             </span>
-            <button type="button" onClick={introFallback === "blocked" ? retryIntro : () => setIsHome(true)}>
+            <button type="button" onClick={introFallback === "blocked" ? retryIntro : continueToHome}>
               {introFallback === "blocked" ? "Play intro" : "Continue to home"}
             </button>
           </div>
         )}
       </section>
 
-      <main className="home" aria-label={activePage ? `${activePage.title} page` : "Portfolio home"} aria-hidden={!isHome}>
+      <main
+        className="home"
+        aria-label={activePage ? `${activePage.title} page` : "Portfolio home"}
+        aria-hidden={!isHome}
+        onClick={handleHomeClick}
+      >
         <video
           ref={homeVideoRef}
           className="home__background"
@@ -350,6 +412,7 @@ function App() {
             waterDropOrigin={waterDropOrigin}
             onBackToProfile={(event) => navigateToOption("01", event)}
             onNavigateToOption={(optionId, event) => navigateToOption(optionId, event)}
+            onViewProjectCaseStudy={navigateToProjectCaseStudy}
           />
         ) : (
           <div
