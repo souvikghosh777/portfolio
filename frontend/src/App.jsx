@@ -8,7 +8,7 @@ import EngineeringStatisticsPage, { definition as engineeringStatisticsDefinitio
 import FeaturedProjectsPage, { definition as featuredProjectsDefinition } from "./pages/FeaturedProjectsPage.jsx";
 import { getPortfolioProject } from "./data/portfolioProjects.js";
 import GitHubActivityPage, { definition as githubActivityDefinition } from "./pages/GitHubActivityPage.jsx";
-import LatestExperimentsPage, { definition as latestExperimentsDefinition } from "./pages/LatestExperimentsPage.jsx";
+import ConnectPage, { definition as connectDefinition } from "./pages/ConnectPage.jsx";
 import TechnologyUniversePage, { definition as technologyUniverseDefinition } from "./pages/TechnologyUniversePage.jsx";
 
 const pageDefinitions = [
@@ -20,7 +20,7 @@ const pageDefinitions = [
   { ...achievementsDefinition, Component: AchievementsPage },
   { ...technologyUniverseDefinition, Component: TechnologyUniversePage },
   { ...githubActivityDefinition, Component: GitHubActivityPage },
-  { ...latestExperimentsDefinition, Component: LatestExperimentsPage },
+  { ...connectDefinition, Component: ConnectPage },
 ];
 
 const options = [
